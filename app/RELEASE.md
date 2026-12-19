@@ -1,3 +1,5 @@
+[![Swipe anywhere on the menu bar to switch accounts. Click to see limits and balances.](https://raw.githubusercontent.com/aiblogsuz/aibar/v1.0.0/app/media/aibar.gif)](https://raw.githubusercontent.com/aiblogsuz/aibar/v1.0.0/app/media/aibar.mp4)
+
 For **macOS 14 or later** on Apple Silicon and Intel.
 
 1. Download **aibar.dmg** below and open it.
