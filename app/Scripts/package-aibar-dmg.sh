@@ -23,9 +23,9 @@ for product in CodexBar CodexBarCLI CodexBarClaudeWatchdog CodexBarClaudeWebProb
   lipo -create "$bin/$product" "$stage/x86_64/$product" -output "$stage/merged"
   mv "$stage/merged" "$bin/$product"
   chmod +x "$bin/$product"
-  lipo -verify_arch arm64 x86_64 "$bin/$product"
+  lipo "$bin/$product" -verify_arch arm64 x86_64
 done
-lipo -verify_arch arm64 x86_64 "$bin/Sparkle.framework/Sparkle"
+lipo "$bin/Sparkle.framework/Sparkle" -verify_arch arm64 x86_64
 mkdir "$stage/volume"
 app="$stage/volume/aibar.app"
 Scripts/build-minibar.sh --universal "$bin" "$app"

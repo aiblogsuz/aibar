@@ -16,7 +16,7 @@ done
 bin=$(swift build -c release --arch "$arch" --show-bin-path)
 cd "$bin"
 for product in "${products[@]}"; do
-  lipo -verify_arch "$arch" "$product"
+  lipo "$product" -verify_arch "$arch"
   xcrun strip -x "$product"
 done
 items=("${products[@]}")
