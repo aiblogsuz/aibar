@@ -4,9 +4,10 @@ aibar is a macOS menu bar app for checking AI subscription limits, credits and A
 
 ## Build and launch
 
-Use macOS 14 or later, Python 3 and a Swift 6.2 or newer toolchain. From the repository root, build the app and run the focused tests.
+Use macOS 14 or later, Python 3 and a Swift 6.2 or newer toolchain. From the repository root, run
 
 ```sh
+cd app
 ./Scripts/build-minibar.sh --test
 ```
 

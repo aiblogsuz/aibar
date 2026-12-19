@@ -3,15 +3,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source version.env
-swift package resolve
-flags=()
-if [[ "$(xcode-select -p)" == *CommandLineTools ]]; then
-  flags=(-Xswiftc -vfsoverlay -Xswiftc "$(python3 Scripts/minibar-overlay.py)")
+if [[ "${1:-}" == --universal ]]; then
+  bin="${2:?Expected a directory containing merged release products}"
+  mkdir -p .build
+else
+  swift package resolve
+  flags=()
+  if [[ "$(xcode-select -p)" == *CommandLineTools ]]; then
+    flags=(-Xswiftc -vfsoverlay -Xswiftc "$(python3 Scripts/minibar-overlay.py)")
+  fi
+  for product in CodexBar CodexBarClaudeWatchdog CodexBarClaudeWebProbe CodexBarCLI; do
+    swift build --product "$product" "${flags[@]}"
+  done
+  bin="$(swift build --show-bin-path)"
 fi
-for product in CodexBar CodexBarClaudeWatchdog CodexBarClaudeWebProbe CodexBarCLI; do
-  swift build --product "$product" "${flags[@]}"
-done
-bin="$(swift build --show-bin-path)"
 stage="$(mktemp -d "$PWD/.build/minibar.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 app="$stage/CodexBar.app"
@@ -26,6 +31,10 @@ for resources in "$bin"/*.bundle; do
 done
 ditto "$bin/CodexBar_CodexBarCore.bundle" "$contents/Helpers/CodexBar_CodexBarCore.bundle"
 cp Icon.icns "$contents/Resources/"
+if [[ "${1:-}" == --universal ]]; then
+  cp LICENSE "$contents/Resources/LICENSE"
+  python3 Scripts/acknowledgements.py --text-output "$contents/Resources/THIRD_PARTY_NOTICES"
+fi
 cat > "$contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
@@ -66,6 +75,10 @@ fi
 if [[ "$(shasum -a 256 "$cli")" != "$cli_digest" ]]; then
   echo "Packaging changed the signed CodexBarCLI. Check helper signing before installing." >&2
   exit 1
+fi
+if [[ "${1:-}" == --universal ]]; then
+  mv "$app" "${3:?Expected a new destination app path}"
+  exit 0
 fi
 if [[ -e CodexBar.app ]]; then
   [[ "$(plutil -extract CFBundleIdentifier raw CodexBar.app/Contents/Info.plist)" == local.minibar.CodexBar ]]
