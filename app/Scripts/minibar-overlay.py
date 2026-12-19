@@ -5,6 +5,7 @@ Neither the checkout nor the resolved package dependencies are edited.
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -26,6 +27,18 @@ def expand(match):
         set {{ self[{name}Key.self] = newValue }}
     }}"""
 
+
+if "--release" in sys.argv:
+    path = sources[1] / "KeyboardShortcuts/Utilities.swift"
+    original = path.read_text()
+    lookup = 'Bundle.main.url(forResource: "KeyboardShortcuts_KeyboardShortcuts", withExtension: "bundle")'
+    text = original.replace("bundle: .module,", f"bundle: {lookup}.flatMap {{ Bundle(url: $0) }} ?? .module,")
+    if text == original:
+        raise SystemExit("Review KeyboardShortcuts resource lookup before packaging.")
+    replacement = output / "KeyboardShortcuts-Utilities.swift"
+    replacement.write_text(text)
+    files.append({"type": "file", "name": str(path), "external-contents": str(replacement)})
+    sources = []
 
 for source in sources:
     for path in source.rglob("*.swift"):
